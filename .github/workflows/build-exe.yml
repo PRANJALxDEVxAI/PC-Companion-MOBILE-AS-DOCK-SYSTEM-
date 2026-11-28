@@ -1,0 +1,54 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "static/**"
+      - "requirements.txt"
+      - ".github/workflows/build-exe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build EXE
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --name PC-Companion
+          --paths . --add-data "static;static"
+          --collect-all uvicorn --collect-all fastapi --collect-all starlette
+          --hidden-import pystray._win32 --hidden-import pynvml
+          src\pc_companion\tray_app.py
+
+      - name: Upload as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PC-Companion-EXE
+          path: dist/PC-Companion.exe
+
+      - name: Publish to the "pc-latest" release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete pc-latest --yes --cleanup-tag || true
+          gh release create pc-latest dist/PC-Companion.exe \
+            --title "PC Companion for Windows - latest build" \
+            --notes "Built from commit ${GITHUB_SHA::7}. Double-click PC-Companion.exe to start the server in your system tray." \
+            --target "$GITHUB_SHA"
