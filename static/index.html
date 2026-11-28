@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Companion</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>PC Companion</h1>
+        <p id="connection-status">Connecting...</p>
+    </header>
+
+    <main>
+        <section class="stats-grid">
+
+<div class="stat-card">
+    <h2>GPU - RTX 3050</h2>
+    <p id="gpu-value">--%</p>
+    <small id="gpu-details">-- °C | VRAM: -- / -- GB</small>
+    <small id="gpu-power">Power: -- W</small>
+</div>
+
+
+            <div class="stat-card">
+                <h2>CPU</h2>
+                <p id="cpu-value">--%</p>
+            </div>
+
+            <div class="stat-card">
+                <h2>RAM</h2>
+                <p id="ram-value">--%</p>
+                <small id="ram-details">-- / -- GB</small>
+            </div>
+
+            <div class="stat-card">
+                <h2>Disk (C:)</h2>
+                <p id="disk-value">--%</p>
+                <small id="disk-details">-- / -- GB</small>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+
+</body>
+</html>
