@@ -29,6 +29,14 @@ Built with Python, FastAPI, WebSockets, HTML, CSS, and JavaScript, the project a
 - Responsive interface for desktop and mobile screens.
 - Live statistics through WebSocket communication.
 
+### Phone Dock (Android app)
+- Turns an old or spare phone into a full-screen, always-on PC dock.
+- Live widgets: clock, CPU (per-core), RAM, GPU, network speed, storage, battery and top apps.
+- Task manager: per-app CPU and RAM usage, sorting, filtering and **End task**.
+- Shortcuts: launch apps and Steam games from the phone.
+- Media controls (play/pause, next, previous, volume, mute) and power controls (lock, sleep, restart, shut down).
+- The dock UI is served by the PC at `/dock`, so dashboard updates don't need a new APK.
+
 ### Windows System Tray
 - Run PC Companion in the background.
 - Access the dashboard from the system tray.
@@ -107,7 +115,7 @@ Generate a secure token:
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Configure the generated token in `src/pc_companion/launcher.py` before enabling remote application launching.
+PC Companion now generates an access code automatically on first run (see **Access code and custom shortcuts** below). You can replace it with your own in `config.json`.
 
 ### 5. Start PC Companion
 
@@ -126,18 +134,45 @@ Alternatively, run the development server directly:
 On your Windows PC:
 
 ```text
-http://127.0.0.1:8000/dashboard
+http://127.0.0.1:8000/dock
 ```
 
-On your smartphone:
+On your smartphone (or use the Android app):
 
 ```text
-http://YOUR_PC_IP:8000/dashboard
+http://YOUR_PC_IP:8000/dock
 ```
+
+The original simple dashboard is still available at `/dashboard`.
 
 Replace `YOUR_PC_IP` with your computer's local IPv4 address.
 
 Both devices must be connected to the same trusted Wi-Fi network. Windows Firewall must also allow the connection.
+
+## Phone Dock App (APK)
+
+The APK is built automatically by GitHub Actions whenever something in `android/` changes.
+
+1. Open the repository's **Releases** page on your phone and download `PC-Companion-Dock.apk` from **PC Companion Dock - latest build**.
+   (It's also attached to each run in the **Actions** tab.)
+2. Install it (allow "Install unknown apps" for your browser when Android asks).
+3. On the PC, right-click the tray icon → **Phone pairing info** to see the PC address and access code.
+4. In the app, enter the PC address. Enter the access code the first time you use a control.
+
+To rebuild by hand: **Actions → Build Android APK → Run workflow**.
+
+### Access code and custom shortcuts
+
+On first run PC Companion creates `%APPDATA%\PCCompanion\config.json` with a random access code and the default shortcuts.
+Open it from the tray menu (**Open config file**), edit, then restart PC Companion. Example entries:
+
+```json
+{ "id": "valorant", "name": "Valorant", "icon": "🎯", "target": "C:\\Riot Games\\Riot Client\\RiotClientServices.exe", "args": "--launch-product=valorant --launch-patchline=live" },
+{ "id": "cs2", "name": "Counter-Strike 2", "icon": "🔫", "target": "steam://rungameid/730" }
+```
+
+Only shortcuts in this file can be launched. Ending tasks, media and power controls all require the access code.
+Core Windows processes (explorer, svchost, csrss and so on) can't be ended from the phone.
 
 ## Building the Windows Executable
 
@@ -183,13 +218,13 @@ The project is actively being developed. Planned features include:
 - [x] Windows system-tray application.
 - [x] Standalone Windows executable.
 - [x] Initial remote application shortcuts.
-- [ ] Custom application and game shortcuts.
-- [ ] Per-process CPU and RAM monitoring.
-- [ ] Remote volume control.
-- [ ] Music and media playback controls.
-- [ ] Additional dashboard widgets.
+- [x] Custom application and game shortcuts.
+- [x] Per-process CPU and RAM monitoring.
+- [x] Remote volume control.
+- [x] Music and media playback controls.
+- [x] Additional dashboard widgets.
 - [ ] Improved authentication and encrypted communication.
-- [ ] Dedicated Android application (APK).
+- [x] Dedicated Android application (APK).
 - [ ] Windows startup integration.
 
 ## Project Goal

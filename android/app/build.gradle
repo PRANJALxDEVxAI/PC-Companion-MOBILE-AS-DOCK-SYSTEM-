@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.pranjal.pccompanion'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.pranjal.pccompanion'
+        minSdk 26
+        targetSdk 34
+        // GitHub Actions run number, so every new build installs over the old one
+        versionCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName = "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+
+    // Fixed key so updates install over the previous version without uninstalling.
+    // Fine for a personal sideloaded app; use a private key (GitHub secret) before
+    // publishing anywhere public.
+    signingConfigs {
+        dock {
+            storeFile file('../dock-signing.keystore')
+            storePassword 'pccompanion'
+            keyAlias 'pccompanion'
+            keyPassword 'pccompanion'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.dock
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.dock
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
