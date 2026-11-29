@@ -31,9 +31,11 @@ jobs:
       - name: Build EXE
         run: >
           pyinstaller --noconfirm --onefile --windowed --name PC-Companion
+          --icon static\icon.ico
           --paths . --add-data "static;static"
           --collect-all uvicorn --collect-all fastapi --collect-all starlette
-          --hidden-import pystray._win32 --hidden-import pynvml
+          --collect-all winrt --collect-all pycaw --collect-all icoextract
+          --hidden-import pystray._win32 --hidden-import pynvml --hidden-import comtypes.stream
           src\pc_companion\tray_app.py
 
       - name: Upload as workflow artifact
