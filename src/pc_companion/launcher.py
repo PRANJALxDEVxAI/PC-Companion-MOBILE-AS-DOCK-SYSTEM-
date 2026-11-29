@@ -14,7 +14,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from src.pc_companion.config import get_config
+from src.pc_companion.config import APP_DIR, get_config
+
+ICON_DIR = APP_DIR / "icons"
 
 
 def _is_url(target: str) -> bool:
@@ -43,11 +45,50 @@ def list_shortcuts():
     return items
 
 
+def find_shortcut(shortcut_id):
+    for shortcut in get_config().get("shortcuts", []):
+        if shortcut.get("id") == shortcut_id:
+            return shortcut
+    return None
+
+
+def get_icon(shortcut_id):
+    """
+    Returns the app's real icon as PNG bytes, or None.
+    The icon is taken out of the .exe file once and saved in the icons folder.
+    You can also set "icon_file" in config.json to your own .png or .ico file.
+    """
+    shortcut = find_shortcut(shortcut_id)
+    if shortcut is None:
+        return None
+
+    ICON_DIR.mkdir(parents=True, exist_ok=True)
+    saved_icon = ICON_DIR / f"{shortcut_id}.png"
+    if saved_icon.exists():
+        return saved_icon.read_bytes()
+
+    try:
+        from PIL import Image
+
+        if shortcut.get("icon_file"):
+            image = Image.open(shortcut["icon_file"])
+        else:
+            from icoextract import IconExtractor
+
+            exe_path = _resolve(shortcut.get("target", ""))
+            icon_data = IconExtractor(exe_path).get_icon()  # the .exe's icon as an .ico
+            image = Image.open(icon_data)
+            image.size = max(image.ico.sizes())  # pick the biggest size inside the .ico
+
+        image = image.convert("RGBA").resize((128, 128))
+        image.save(saved_icon)
+        return saved_icon.read_bytes()
+    except Exception:
+        return None  # no icon found - the phone shows the emoji instead
+
+
 def launch(shortcut_id: str) -> str:
-    shortcut = next(
-        (s for s in get_config().get("shortcuts", []) if s.get("id") == shortcut_id),
-        None,
-    )
+    shortcut = find_shortcut(shortcut_id)
     if shortcut is None:
         raise LookupError("Unknown shortcut")
 

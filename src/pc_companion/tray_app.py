@@ -5,28 +5,18 @@ import webbrowser
 
 import pystray
 import uvicorn
-from PIL import Image, ImageDraw
+from PIL import Image
 from pystray import MenuItem as item
 
 from src.pc_companion.config import CONFIG_PATH, get_config
-from src.pc_companion.server import app, get_local_ip
+from src.pc_companion.server import STATIC_DIR, app, get_local_ip
 
 PORT = int(get_config().get("port", 8000))
 
 
 def create_icon():
-    image = Image.new("RGB", (64, 64), "#161b22")
-    draw = ImageDraw.Draw(image)
-
-    draw.rounded_rectangle(
-        (8, 8, 56, 56),
-        radius=12,
-        fill="#238636"
-    )
-
-    draw.text((19, 20), "PC", fill="white")
-
-    return image
+    # Same logo as the phone app (static/icon.png)
+    return Image.open(STATIC_DIR / "icon.png")
 
 
 def open_dashboard(icon, menu_item):

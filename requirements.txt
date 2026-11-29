@@ -4,3 +4,9 @@ psutil
 nvidia-ml-py
 pystray
 pillow
+pycaw; sys_platform == "win32"
+winrt-runtime; sys_platform == "win32"
+winrt-Windows.Foundation; sys_platform == "win32"
+winrt-Windows.Media.Control; sys_platform == "win32"
+winrt-Windows.Storage.Streams; sys_platform == "win32"
+icoextract; sys_platform == "win32"

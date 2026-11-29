@@ -179,6 +179,9 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     font-size: 13px; text-align: center; transition: transform .1s, border-color .15s;
 }
 .tile .emoji { font-size: 34px; line-height: 1; }
+.tile .app-icon { width: 44px; height: 44px; object-fit: contain; display: none; }
+.tile.has-icon .app-icon { display: block; }
+.tile.has-icon .emoji { display: none; }
 .tile:active { transform: scale(.96); border-color: var(--cpu); }
 .tile.off { opacity: .4; }
 .tile.off small { color: var(--muted); font-size: 11px; }
@@ -199,6 +202,47 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .pwr span { font-size: 13px; }
 .pwr.danger span { color: var(--danger); }
 .pwr:active { transform: scale(.96); }
+
+/* ---------- now playing ---------- */
+.np { display: flex; gap: 16px; align-items: center; margin-bottom: 6px; }
+.np-art { position: relative; width: 96px; height: 96px; flex-shrink: 0; border-radius: 12px; background: var(--panel-2); display: grid; place-items: center; overflow: hidden; }
+.np-art.small { width: 52px; height: 52px; border-radius: 10px; }
+.np-art span { font-size: 30px; color: var(--muted); }
+.np-art.small span { font-size: 20px; }
+.np-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.np-art.has-art img { display: block; }
+.np-info { flex: 1; min-width: 0; }
+.np-title { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-artist { color: var(--muted); font-size: 13px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-bar { margin-top: 12px; height: 4px; --accent: var(--cpu); }
+.np-bar i { transition: width 1s linear; }
+.np-times { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 5px; }
+.play-btn .i-pause, .play-btn.playing .i-play { display: none; }
+.play-btn.playing .i-pause { display: block; }
+.play-btn .i-play { margin-left: 3px; }
+.play-btn.playing .i-play { margin-left: 0; }
+.mini-np { display: flex; align-items: center; gap: 12px; }
+.mini-np .np-title { font-size: 14px; }
+.mini-np .np-artist { font-size: 12px; }
+.ctl.mini { width: 44px; height: 44px; flex-shrink: 0; background: var(--ram); color: #1a0f33; border: 0; }
+.ctl.mini svg { width: 18px; height: 18px; stroke-width: 2.4; }
+.card .mini-np + .np-bar { --accent: var(--ram); margin-top: auto; }
+
+.vol-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.vol-btn { width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center; color: var(--muted); background: var(--panel-2); border: 1px solid var(--line); }
+.vol-btn svg { width: 18px; height: 18px; }
+.vol-btn .i-muted, .vol-btn.muted .i-vol { display: none; }
+.vol-btn.muted .i-muted { display: block; color: var(--danger); }
+.vol-val { width: 40px; flex-shrink: 0; text-align: right; font-family: var(--mono); font-size: 13px; }
+#vol-slider { flex: 1; min-width: 60px; -webkit-appearance: none; appearance: none; height: 28px; background: transparent; }
+#vol-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--cpu) var(--fill, 0%), var(--panel-2) var(--fill, 0%)); }
+#vol-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--text); border: 0; }
+#vol-slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--panel-2); }
+#vol-slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--cpu); }
+#vol-slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--text); border: 0; }
+#vol-slider:disabled { opacity: .35; }
+.control-groups { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+@media (max-width: 700px) { .control-groups { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- modal + toast ---------- */
 .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: grid; place-items: center; z-index: 50; padding: 16px; }
@@ -257,4 +301,6 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     .net b { font-size: 21px; }
     .task-head, .task-row { grid-template-columns: minmax(0, 1fr) 84px 64px 34px; gap: 6px; padding: 0 10px; }
     .task-cpu { grid-template-columns: 1fr 36px; }
+    .np-art { width: 76px; height: 76px; }
+    .mini-np-card { grid-column: span 2; min-height: 0; }
 }

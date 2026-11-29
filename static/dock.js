@@ -10,6 +10,10 @@ const state = {
     sort: "cpu",
     filter: "",
     lastStats: null,
+    media: null,       // last "now playing" info
+    mediaAt: 0,        // when it arrived (for smooth progress)
+    volDragUntil: 0,   // ignore server volume while the user drags the slider
+    audio: null,
 };
 
 // ---------------------------------------------------------------- storage
@@ -224,12 +228,86 @@ function renderStats(stats) {
     // Uptime
     if (stats.uptime_s != null) $("uptime").textContent = `Up ${formatUptime(stats.uptime_s)}`;
 
+    // Music + volume
+    renderMedia(stats.media);
+    renderVolume(stats.audio);
+
     // Processes
     if (stats.processes) {
         state.processes = stats.processes.groups || [];
         $("task-count").textContent = `${stats.processes.count} processes`;
         renderTopList();
         renderTasks();
+    }
+}
+
+function formatTime(seconds) {
+    const s = Math.max(0, Math.floor(seconds || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = String(s % 60).padStart(2, "0");
+    return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+}
+
+function setArt(imgId, songId) {
+    const img = $(imgId);
+    const box = img.parentElement;
+    if (!songId) { box.classList.remove("has-art"); img.removeAttribute("src"); return; }
+    const src = `/api/media/art?song=${songId}`;
+    if (img.getAttribute("src") !== src) {
+        img.onload = () => box.classList.add("has-art");
+        img.onerror = () => box.classList.remove("has-art");
+        img.src = src;
+    }
+}
+
+function renderMedia(media) {
+    state.media = media || null;
+    state.mediaAt = Date.now();
+    const has = !!(media && (media.title || media.artist));
+
+    $("np-title").textContent = has ? (media.title || "Unknown title") : "Nothing playing";
+    $("np-artist").textContent = has ? (media.artist || "") : "Play something on your PC";
+    $("np-app").textContent = has ? media.app : "";
+    $("mini-title").textContent = has ? (media.title || "Unknown title") : "Nothing playing";
+    $("mini-artist").textContent = has ? (media.artist || media.app) : "";
+    const songId = has && media.has_art ? media.song_id : null;
+    setArt("np-img", songId);
+    setArt("mini-img", songId);
+    document.querySelectorAll(".play-btn").forEach((b) => b.classList.toggle("playing", !!(has && media.playing)));
+    updateProgress();
+}
+
+function updateProgress() {
+    const m = state.media;
+    let pos = 0;
+    let dur = 0;
+    if (m && m.duration_s > 0) {
+        dur = m.duration_s;
+        pos = m.position_s + (m.playing ? (Date.now() - state.mediaAt) / 1000 : 0);
+        pos = Math.min(pos, dur);
+    }
+    const pct = dur ? `${(pos / dur) * 100}%` : "0%";
+    $("np-progress").style.width = pct;
+    $("mini-progress").style.width = pct;
+    $("np-pos").textContent = formatTime(pos);
+    $("np-dur").textContent = dur ? formatTime(dur) : "--:--";
+}
+
+function setSliderFill(value) {
+    $("vol-slider").style.setProperty("--fill", `${value}%`);
+}
+
+function renderVolume(audio) {
+    state.audio = audio || null;
+    const slider = $("vol-slider");
+    slider.disabled = !audio;
+    $("vol-mute").classList.toggle("muted", !!(audio && audio.muted));
+    if (!audio) { $("vol-val").textContent = "--%"; return; }
+    if (Date.now() > state.volDragUntil) {
+        slider.value = audio.level;
+        setSliderFill(audio.level);
+        $("vol-val").textContent = `${audio.level}%`;
     }
 }
 
@@ -344,8 +422,12 @@ async function loadShortcuts() {
         items.forEach((s) => {
             const tile = document.createElement("button");
             tile.className = `tile${s.available ? "" : " off"}`;
-            tile.innerHTML = '<span class="emoji"></span><span class="name"></span>';
+            tile.innerHTML = '<img class="app-icon" alt=""><span class="emoji"></span><span class="name"></span>';
             tile.querySelector(".emoji").textContent = s.icon;
+            // Show the app's real icon; if the PC has none, keep the emoji
+            const img = tile.querySelector(".app-icon");
+            img.onload = () => tile.classList.add("has-icon");
+            img.src = `/api/shortcuts/${encodeURIComponent(s.id)}/icon`;
             tile.querySelector(".name").textContent = s.name;
             if (!s.available) {
                 const note = document.createElement("small");
@@ -389,8 +471,32 @@ $("task-filter").addEventListener("input", (e) => { state.filter = e.target.valu
 
 document.querySelectorAll("[data-media]").forEach((btn) => btn.addEventListener("click", () => {
     const times = btn.dataset.times ? `?times=${btn.dataset.times}` : "";
+    if (btn.dataset.media === "play_pause") {
+        // Flip the icon right away; the next update confirms it
+        document.querySelectorAll(".play-btn").forEach((b) => b.classList.toggle("playing"));
+    }
     runAction(`/api/media/${btn.dataset.media}${times}`);
 }));
+
+// Volume slider: update the label instantly, send to the PC after a short pause
+let volTimer;
+$("vol-slider").addEventListener("input", (e) => {
+    const value = Number(e.target.value);
+    state.volDragUntil = Date.now() + 1500;
+    $("vol-val").textContent = `${value}%`;
+    setSliderFill(value);
+    clearTimeout(volTimer);
+    volTimer = setTimeout(() => runAction(`/api/volume?level=${value}`), 120);
+});
+
+$("vol-mute").addEventListener("click", async () => {
+    if (state.audio) {
+        $("vol-mute").classList.toggle("muted");
+        runAction("/api/volume/mute");
+    } else {
+        runAction("/api/media/mute");
+    }
+});
 
 const POWER_TEXT = {
     lock: ["Lock PC?", "Locks the PC to the sign-in screen."],
@@ -423,5 +529,6 @@ $("settings-btn").addEventListener("click", async () => {
 // ---------------------------------------------------------------- start
 tickClock();
 setInterval(tickClock, 1000);
+setInterval(updateProgress, 1000);
 showView(store.get("pcc_view") || "overview");
 connect();

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0b0d10">
     <title>PC Companion Dock</title>
+    <link rel="icon" href="/static/icon.png">
     <link rel="stylesheet" href="/static/dock.css">
 </head>
 
@@ -89,6 +90,16 @@
                     <svg class="spark" viewBox="0 0 60 20" preserveAspectRatio="none"><polyline id="net-spark"/></svg>
                 </article>
 
+                <article class="card mini-np-card" style="--accent: var(--ram)">
+                    <div class="card-head"><span class="label">Now playing</span><button class="link" data-goto="controls">Player →</button></div>
+                    <div class="mini-np">
+                        <div class="np-art small"><img id="mini-img" alt=""><span>♪</span></div>
+                        <div class="np-info"><div class="np-title" id="mini-title">Nothing playing</div><div class="np-artist" id="mini-artist"></div></div>
+                        <button class="ctl play-btn mini" data-media="play_pause" aria-label="Play or pause"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+                    </div>
+                    <div class="bar np-bar"><i id="mini-progress"></i></div>
+                </article>
+
                 <article class="card" style="--accent: var(--disk)">
                     <div class="card-head"><span class="label">Storage</span><span class="sub" id="battery"></span></div>
                     <div class="disks" id="disks"></div>
@@ -126,17 +137,28 @@
         <!-- CONTROLS -->
         <section class="view" id="view-controls">
             <div class="control-groups">
-                <div class="card">
-                    <div class="card-head"><span class="label">Media</span></div>
-                    <div class="media-row">
-                        <button class="ctl" data-media="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button>
-                        <button class="ctl big" data-media="play_pause" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path d="M6 4l9 8-9 8z"/><path d="M17 5v14M21 5v14"/></svg></button>
-                        <button class="ctl" data-media="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+                <div class="card np-card">
+                    <div class="card-head"><span class="label">Now playing</span><span class="sub" id="np-app"></span></div>
+                    <div class="np">
+                        <div class="np-art"><img id="np-img" alt=""><span>♪</span></div>
+                        <div class="np-info">
+                            <div class="np-title" id="np-title">Nothing playing</div>
+                            <div class="np-artist" id="np-artist">Play something on your PC</div>
+                            <div class="bar np-bar"><i id="np-progress"></i></div>
+                            <div class="np-times"><span id="np-pos">0:00</span><span id="np-dur">0:00</span></div>
+                        </div>
                     </div>
                     <div class="media-row">
-                        <button class="ctl" data-media="vol_down" data-times="3" aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 12h4"/></svg></button>
-                        <button class="ctl" data-media="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></button>
-                        <button class="ctl" data-media="vol_up" data-times="3" aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 12h4M19 10v4"/></svg></button>
+                        <button class="ctl" data-media="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button>
+                        <button class="ctl big play-btn" data-media="play_pause" aria-label="Play or pause"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+                        <button class="ctl" data-media="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+                    </div>
+                    <div class="vol-row">
+                        <button class="vol-btn" id="vol-mute" aria-label="Mute"><svg class="i-vol" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-muted" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></button>
+                        <button class="vol-btn" data-media="vol_down" aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+                        <input type="range" id="vol-slider" min="0" max="100" value="0" aria-label="Volume">
+                        <button class="vol-btn" data-media="vol_up" aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+                        <span class="vol-val" id="vol-val">--%</span>
                     </div>
                 </div>
                 <div class="card">

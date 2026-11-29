@@ -34,7 +34,9 @@ Built with Python, FastAPI, WebSockets, HTML, CSS, and JavaScript, the project a
 - Live widgets: clock, CPU (per-core), RAM, GPU, network speed, storage, battery and top apps.
 - Task manager: per-app CPU and RAM usage, sorting, filtering and **End task**.
 - Shortcuts: launch apps and Steam games from the phone.
-- Media controls (play/pause, next, previous, volume, mute) and power controls (lock, sleep, restart, shut down).
+- Music player: song, artist, album art and progress from Spotify, YouTube, VLC and others, with play/pause, next and previous.
+- Volume slider that shows and sets the real PC volume, plus mute.
+- Power controls (lock, sleep, restart, shut down).
 - The dock UI is served by the PC at `/dock`, so dashboard updates don't need a new APK.
 
 ### Windows System Tray
@@ -170,6 +172,8 @@ Open it from the tray menu (**Open config file**), edit, then restart PC Compani
 { "id": "valorant", "name": "Valorant", "icon": "🎯", "target": "C:\\Riot Games\\Riot Client\\RiotClientServices.exe", "args": "--launch-product=valorant --launch-patchline=live" },
 { "id": "cs2", "name": "Counter-Strike 2", "icon": "🔫", "target": "steam://rungameid/730" }
 ```
+
+Shortcut tiles show each app's real icon, taken from its .exe automatically. For a URL shortcut (like a Steam game) or to use your own picture, add `"icon_file": "C:\\path\\to\\icon.png"` to that shortcut. Icons are saved in `%APPDATA%\PCCompanion\icons` - delete a file there to refresh it.
 
 Only shortcuts in this file can be launched. Ending tasks, media and power controls all require the access code.
 Core Windows processes (explorer, svchost, csrss and so on) can't be ended from the phone.
