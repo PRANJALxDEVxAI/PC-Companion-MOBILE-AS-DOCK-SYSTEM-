@@ -408,6 +408,13 @@ async function loadInfo() {
     try {
         const info = await (await fetch("/api/info")).json();
         $("hostname").textContent = info.hostname;
+
+        // If the PC server restarted (maybe with an update), reload to get the new screen
+        if (state.serverStart && state.serverStart !== info.started_at) {
+            location.reload();
+            return;
+        }
+        state.serverStart = info.started_at;
     } catch { /* not critical */ }
     loadShortcuts();
 }

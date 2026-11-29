@@ -1,5 +1,6 @@
 
 import asyncio
+import time
 import platform
 import secrets
 import socket
@@ -26,6 +27,7 @@ else:
 
 STATIC_DIR = BASE_DIR / "static"
 VERSION = "2.0"
+STARTED_AT = int(time.time())  # changes every time the server restarts
 
 
 def get_local_ip() -> str:
@@ -136,6 +138,7 @@ def info():
         "ip": get_local_ip(),
         "port": get_config().get("port", 8000),
         "version": VERSION,
+        "started_at": STARTED_AT,
     }
 
 
