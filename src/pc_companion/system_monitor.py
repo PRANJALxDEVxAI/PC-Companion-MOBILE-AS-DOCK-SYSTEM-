@@ -1,104 +1,80 @@
-import sys
+from __future__ import annotations
+
 import time
+from functools import lru_cache
 
 import psutil
 
-_last_net = None  # (time, bytes_sent, bytes_recv) for speed calculation
+
+_last_snapshot: dict | None = None
+_last_snapshot_time = 0.0
 
 
-def cpu_usage():
-    return psutil.cpu_percent(interval=None)
+def bytes_to_gb(value: int | float) -> float:
+    return round(float(value) / (1024 ** 3), 2)
 
 
-def get_cpu_details():
-    try:
-        freq = psutil.cpu_freq()
-        freq_ghz = round(freq.current / 1000, 2) if freq else None
-    except Exception:
-        freq_ghz = None
+def get_top_processes(limit: int = 8) -> list[dict]:
+    processes = []
 
-    return {
-        "cores": psutil.cpu_percent(interval=None, percpu=True),
-        "freq_ghz": freq_ghz,
-        "logical_cores": psutil.cpu_count(),
-    }
-
-
-def get_ram_usage():
-    memory = psutil.virtual_memory()
-    return {
-        "total_gb": round(memory.total / (1024 ** 3), 2),
-        "used_gb": round(memory.used / (1024 ** 3), 2),
-        "usage_percent": memory.percent
-    }
-
-
-def get_disk_usage():
-    disk = psutil.disk_usage("C:\\" if sys.platform == "win32" else "/")
-
-    return {
-        "total_gb": round(disk.total / (1024 ** 3), 2),
-        "used_gb": round(disk.used / (1024 ** 3), 2),
-        "usage_percent": disk.percent
-    }
-
-
-def get_all_disks():
-    disks = []
-    for part in psutil.disk_partitions(all=False):
-        if "cdrom" in part.opts or not part.fstype:
-            continue
+    for proc in psutil.process_iter(["pid", "name", "cpu_percent", "memory_info"]):
         try:
-            usage = psutil.disk_usage(part.mountpoint)
-        except (PermissionError, OSError):
+            info = proc.info
+            mem = info.get("memory_info")
+            processes.append({
+                "pid": info.get("pid"),
+                "name": info.get("name") or "Unknown",
+                "cpu": round(float(info.get("cpu_percent") or 0), 1),
+                "ram_mb": round((mem.rss if mem else 0) / (1024 ** 2), 1)
+            })
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
-        disks.append({
-            "name": part.device.rstrip("\\") if sys.platform == "win32" else part.mountpoint,
-            "total_gb": round(usage.total / (1024 ** 3), 1),
-            "used_gb": round(usage.used / (1024 ** 3), 1),
-            "usage_percent": usage.percent,
-        })
-    return disks
+
+    processes.sort(key=lambda item: item["ram_mb"], reverse=True)
+    return processes[:limit]
 
 
-def get_network_usage():
-    global _last_net
-    network = psutil.net_io_counters()
-    now = time.time()
+def get_system_snapshot(cache_ms: int = 750) -> dict:
+    global _last_snapshot, _last_snapshot_time
 
-    up_kbps = down_kbps = 0.0
-    if _last_net is not None:
-        elapsed = max(now - _last_net[0], 0.001)
-        up_kbps = (network.bytes_sent - _last_net[1]) / 1024 / elapsed
-        down_kbps = (network.bytes_recv - _last_net[2]) / 1024 / elapsed
-    _last_net = (now, network.bytes_sent, network.bytes_recv)
+    now = time.monotonic()
+    if _last_snapshot and (now - _last_snapshot_time) * 1000 < cache_ms:
+        return _last_snapshot
 
-    return {
-        "bytes_sent": network.bytes_sent,
-        "bytes_recv": network.bytes_recv,
-        "up_kbps": round(max(up_kbps, 0), 1),
-        "down_kbps": round(max(down_kbps, 0), 1),
+    cpu = psutil.cpu_percent(interval=None)
+    per_core = psutil.cpu_percent(interval=None, percpu=True)
+    ram = psutil.virtual_memory()
+    disk = psutil.disk_usage("/")
+    net = psutil.net_io_counters()
+    battery = psutil.sensors_battery()
+
+    snapshot = {
+        "time": int(time.time()),
+        "cpu": {
+            "percent": round(cpu, 1),
+            "per_core": [round(x, 1) for x in per_core]
+        },
+        "ram": {
+            "percent": round(ram.percent, 1),
+            "used_gb": bytes_to_gb(ram.used),
+            "total_gb": bytes_to_gb(ram.total)
+        },
+        "disk": {
+            "percent": round(disk.percent, 1),
+            "used_gb": bytes_to_gb(disk.used),
+            "total_gb": bytes_to_gb(disk.total)
+        },
+        "network": {
+            "sent_mb": round(net.bytes_sent / (1024 ** 2), 1),
+            "recv_mb": round(net.bytes_recv / (1024 ** 2), 1)
+        },
+        "battery": None if battery is None else {
+            "percent": round(battery.percent, 1),
+            "plugged": battery.power_plugged
+        },
+        "top_processes": get_top_processes()
     }
 
-
-def get_battery():
-    try:
-        battery = psutil.sensors_battery()
-    except Exception:
-        battery = None
-    if battery is None:
-        return None
-    return {"percent": round(battery.percent), "plugged": battery.power_plugged}
-
-
-def get_system_stats():
-    return {
-        "cpu_usage": cpu_usage(),
-        "cpu": get_cpu_details(),
-        "ram_usage": get_ram_usage(),
-        "disk_usage": get_disk_usage(),
-        "disks": get_all_disks(),
-        "network": get_network_usage(),
-        "battery": get_battery(),
-        "uptime_s": int(time.time() - psutil.boot_time()),
-    }
+    _last_snapshot = snapshot
+    _last_snapshot_time = now
+    return snapshot
