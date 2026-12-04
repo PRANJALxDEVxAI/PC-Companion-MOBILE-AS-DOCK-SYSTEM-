@@ -1,68 +1,196 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>PC Companion Dock</title>
-  <link rel="stylesheet" href="/static/dock.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0d10">
+    <title>PC Companion Dock</title>
+    <link rel="icon" href="/static/icon.png">
+    <link rel="stylesheet" href="/static/dock.css">
 </head>
+
 <body>
-  <main class="dock">
-    <section class="hero-card">
-      <div>
-        <p class="eyebrow">PC Companion</p>
-        <h1 id="clock">--:--</h1>
-        <p id="connection" class="connection">Connecting to PC...</p>
-      </div>
-      <div class="ring">
-        <span id="cpuRing">0%</span>
-        <small>CPU</small>
-      </div>
-    </section>
+<div class="app">
 
-    <section class="grid stats">
-      <article class="tile">
-        <span>CPU</span>
-        <strong id="cpu">0%</strong>
-        <div class="bar"><i id="cpuBar"></i></div>
-      </article>
+    <!-- Navigation rail (side in landscape, bottom bar in portrait) -->
+    <nav class="rail">
+        <button class="rail-btn active" data-view="overview" aria-label="Overview">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <span>Overview</span>
+        </button>
+        <button class="rail-btn" data-view="tasks" aria-label="Tasks">
+            <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+            <span>Tasks</span>
+        </button>
+        <button class="rail-btn" data-view="launch" aria-label="Launch">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            <span>Launch</span>
+        </button>
+        <button class="rail-btn" data-view="controls" aria-label="Controls">
+            <svg viewBox="0 0 24 24"><path d="M5 4v16l7-8z"/><path d="M13 4v16l7-8z"/></svg>
+            <span>Controls</span>
+        </button>
+    </nav>
 
-      <article class="tile">
-        <span>RAM</span>
-        <strong id="ram">0%</strong>
-        <div class="bar"><i id="ramBar"></i></div>
-      </article>
+    <main>
+        <header class="topbar">
+            <div class="clock-block">
+                <div class="clock" id="clock">--:--</div>
+                <div class="date" id="date"></div>
+            </div>
+            <div class="host-block">
+                <div class="host" id="hostname">PC Companion</div>
+                <div class="uptime" id="uptime">Connecting…</div>
+            </div>
+            <div class="top-actions">
+                <span class="status" id="status"><i></i><b>Connecting</b></span>
+                <button class="icon-btn" id="settings-btn" aria-label="Settings">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                </button>
+            </div>
+        </header>
 
-      <article class="tile">
-        <span>Disk</span>
-        <strong id="disk">0%</strong>
-        <div class="bar"><i id="diskBar"></i></div>
-      </article>
+        <!-- OVERVIEW -->
+        <section class="view active" id="view-overview">
+            <div class="widgets">
 
-      <article class="tile">
-        <span>Battery</span>
-        <strong id="battery">N/A</strong>
-        <div class="bar"><i id="batteryBar"></i></div>
-      </article>
-    </section>
+                <article class="card" style="--accent: var(--cpu)">
+                    <div class="card-head"><span class="label">CPU</span><span class="sub" id="cpu-sub">--</span></div>
+                    <div class="card-body">
+                        <div class="ring"><svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15.9155"/><circle class="fill" id="cpu-ring" cx="18" cy="18" r="15.9155"/></svg><span id="cpu-val">--</span></div>
+                        <div class="cores" id="cpu-cores"></div>
+                    </div>
+                    <svg class="spark" viewBox="0 0 60 20" preserveAspectRatio="none"><polyline id="cpu-spark"/></svg>
+                </article>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Quick Launch</h2>
-        <button id="refreshApps">Refresh</button>
-      </div>
-      <div id="apps" class="app-grid"></div>
-    </section>
+                <article class="card" style="--accent: var(--ram)">
+                    <div class="card-head"><span class="label">Memory</span><span class="sub" id="ram-sub">--</span></div>
+                    <div class="card-body">
+                        <div class="ring"><svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15.9155"/><circle class="fill" id="ram-ring" cx="18" cy="18" r="15.9155"/></svg><span id="ram-val">--</span></div>
+                        <div class="meta"><div><b id="ram-used">--</b> GB used</div><div><b id="ram-free">--</b> GB free</div></div>
+                    </div>
+                    <svg class="spark" viewBox="0 0 60 20" preserveAspectRatio="none"><polyline id="ram-spark"/></svg>
+                </article>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Top Processes</h2>
-        <span class="tiny">RAM heavy</span>
-      </div>
-      <div id="processes" class="processes"></div>
-    </section>
-  </main>
+                <article class="card" style="--accent: var(--gpu)">
+                    <div class="card-head"><span class="label" id="gpu-name">GPU</span><span class="sub" id="gpu-sub">--</span></div>
+                    <div class="card-body">
+                        <div class="ring"><svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15.9155"/><circle class="fill" id="gpu-ring" cx="18" cy="18" r="15.9155"/></svg><span id="gpu-val">--</span></div>
+                        <div class="meta"><div><b id="gpu-temp">--</b> °C</div><div><b id="gpu-vram">--</b> GB VRAM</div><div><b id="gpu-power">--</b> W</div></div>
+                    </div>
+                    <svg class="spark" viewBox="0 0 60 20" preserveAspectRatio="none"><polyline id="gpu-spark"/></svg>
+                </article>
 
-  <script src="/static/dock.js"></script>
+                <article class="card" style="--accent: var(--net)">
+                    <div class="card-head"><span class="label">Network</span><span class="sub">live</span></div>
+                    <div class="net">
+                        <div><span class="arrow">↓</span><b id="net-down">--</b><small id="net-down-unit">KB/s</small></div>
+                        <div><span class="arrow up">↑</span><b id="net-up">--</b><small id="net-up-unit">KB/s</small></div>
+                    </div>
+                    <svg class="spark" viewBox="0 0 60 20" preserveAspectRatio="none"><polyline id="net-spark"/></svg>
+                </article>
+
+                <article class="card mini-np-card" style="--accent: var(--ram)">
+                    <div class="card-head"><span class="label">Now playing</span><button class="link" data-goto="controls">Player →</button></div>
+                    <div class="mini-np">
+                        <div class="np-art small"><img id="mini-img" alt=""><span>♪</span></div>
+                        <div class="np-info"><div class="np-title" id="mini-title">Nothing playing</div><div class="np-artist" id="mini-artist"></div></div>
+                        <button class="ctl play-btn mini" data-media="play_pause" aria-label="Play or pause"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+                    </div>
+                    <div class="bar np-bar"><i id="mini-progress"></i></div>
+                </article>
+
+                <article class="card" style="--accent: var(--disk)">
+                    <div class="card-head"><span class="label">Storage</span><span class="sub" id="battery"></span></div>
+                    <div class="disks" id="disks"></div>
+                </article>
+
+                <article class="card" style="--accent: var(--cpu)">
+                    <div class="card-head"><span class="label">Top apps</span><button class="link" data-goto="tasks">All tasks →</button></div>
+                    <ol class="top-list" id="top-list"></ol>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- TASK MANAGER -->
+        <section class="view" id="view-tasks">
+            <div class="toolbar">
+                <div class="segmented" id="sort-seg">
+                    <button data-sort="cpu" class="on">CPU</button>
+                    <button data-sort="ram">RAM</button>
+                    <button data-sort="name">Name</button>
+                </div>
+                <input type="search" id="task-filter" placeholder="Filter…" autocomplete="off">
+                <span class="muted" id="task-count"></span>
+            </div>
+            <div class="task-head"><span>Name</span><span>CPU</span><span>RAM</span><span></span></div>
+            <div class="task-list" id="task-list"></div>
+        </section>
+
+        <!-- SHORTCUTS -->
+        <section class="view" id="view-launch">
+            <div class="tiles" id="tiles"><p class="muted">Loading shortcuts…</p></div>
+            <p class="hint">Add your own apps &amp; games: tray icon → <b>Open config file</b>, then restart PC Companion.</p>
+        </section>
+
+        <!-- CONTROLS -->
+        <section class="view" id="view-controls">
+            <div class="control-groups">
+                <div class="card np-card">
+                    <div class="card-head"><span class="label">Now playing</span><span class="sub" id="np-app"></span></div>
+                    <div class="np">
+                        <div class="np-art"><img id="np-img" alt=""><span>♪</span></div>
+                        <div class="np-info">
+                            <div class="np-title" id="np-title">Nothing playing</div>
+                            <div class="np-artist" id="np-artist">Play something on your PC</div>
+                            <div class="bar np-bar"><i id="np-progress"></i></div>
+                            <div class="np-times"><span id="np-pos">0:00</span><span id="np-dur">0:00</span></div>
+                        </div>
+                    </div>
+                    <div class="media-row">
+                        <button class="ctl" data-media="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button>
+                        <button class="ctl big play-btn" data-media="play_pause" aria-label="Play or pause"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+                        <button class="ctl" data-media="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+                    </div>
+                    <div class="vol-row">
+                        <button class="vol-btn" id="vol-mute" aria-label="Mute"><svg class="i-vol" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-muted" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></button>
+                        <button class="vol-btn" data-media="vol_down" aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+                        <input type="range" id="vol-slider" min="0" max="100" value="0" aria-label="Volume">
+                        <button class="vol-btn" data-media="vol_up" aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+                        <span class="vol-val" id="vol-val">--%</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><span class="label">Power</span></div>
+                    <div class="power-grid">
+                        <button class="pwr" data-power="lock">🔒<span>Lock</span></button>
+                        <button class="pwr" data-power="sleep">🌙<span>Sleep</span></button>
+                        <button class="pwr danger" data-power="restart">🔄<span>Restart</span></button>
+                        <button class="pwr danger" data-power="shutdown">⏻<span>Shut down</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Dialog (confirmations, access code, settings) -->
+<div class="modal" id="modal" hidden>
+    <div class="sheet">
+        <h3 id="modal-title"></h3>
+        <p id="modal-text"></p>
+        <input id="modal-input" autocomplete="off" autocapitalize="characters" spellcheck="false" hidden>
+        <div class="sheet-actions">
+            <button class="btn ghost" id="modal-extra" hidden></button>
+            <button class="btn ghost" id="modal-cancel">Cancel</button>
+            <button class="btn" id="modal-ok">OK</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/dock.js"></script>
 </body>
 </html>
