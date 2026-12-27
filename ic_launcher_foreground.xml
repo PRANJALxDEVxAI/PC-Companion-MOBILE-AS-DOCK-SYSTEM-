@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- monitor -->
+    <path
+        android:pathData="M32,36 L76,36 A4,4 0 0 1 80,40 L80,64 A4,4 0 0 1 76,68 L32,68 A4,4 0 0 1 28,64 L28,40 A4,4 0 0 1 32,36 Z"
+        android:strokeColor="#E8EBF0"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+    <!-- stand -->
+    <path
+        android:pathData="M46,76 L62,76"
+        android:strokeColor="#E8EBF0"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <!-- live pulse -->
+    <path
+        android:pathData="M34,53 L44,53 L48,45 L55,61 L59,53 L74,53"
+        android:strokeColor="#38D6C4"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
